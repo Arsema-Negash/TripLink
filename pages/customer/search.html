@@ -1,1 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Packages - TripLink</title>
+    <link rel="stylesheet" href="../../assets/css/packages.css">
+</head>
+<body>
+<header class="page-header">
+    <nav class="navbar">
+     <h1>TripLink</h1>
+        <ul>
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="search.html">Explore Packages</a></li>
+            <li><a href="../auth/login.html">Login</a></li>
+            <li><a href="../auth/register-customer.html">Sign Up</a></li>
+        </ul>
+    </nav>
+</header>
 
+ <main> 
+    <section class="search-header">
+        <h2>Explore Travel Packages</h2>
+        <p>Discover exciting destinations and find the perfect trip for you.</p>
+    </section>
+    <section class="search-container">
+        <h2>Find Your Next Adventure</h2>
+
+        <form id="packageSearchForm">
+            <div class="form-group">
+                <label for="destination">Destination</label>
+                <input type="text" id="destination" name="destination" placeholder="Enter destination">
+            </div>
+
+            <div class="form-group">
+                <label for="travelType">Travel Type</label>
+                <select id="travelType" name="travelType">
+                   <option value="">All Types</option>
+                   <option value="adventure">Adventure</option>
+                   <option value="historical">Historical</option>
+                   <option value="cultural">Cultural</option>
+                   <option value="relaxation">Relaxation</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="maxPrice">Maximum Price (ETB)</label>
+                <input type="number" id="maxPrice" name="maxPrice" placeholder="Enter your budget" min="0">
+            </div>
+
+            <button type="submit" class="btn-primary">Search Packages</button>
+        </form>
+    </section>
+
+    <section class="packages-section">
+
+        <div class="section-header">
+            <h2>Available Travel Packages</h2>
+            <p>Explore our available travel experiences.</p>
+        </div>
+
+        <div class="package-list">
+            <article class="package-card">
+                <div class="package-info">
+                    <h3>Lalibela Historical Tour</h3>
+                    <p class="destination">Lalibela, Ethiopia</p>
+                    <p>Explore the famous rock-hewn churches and discover Ethiopia's rich history.</p>
+                    <p><strong>Duration:</strong> 3 Days</p>
+                    <p><strong>Travel Type:</strong> Historical</p>
+                    <p><strong>Price:</strong> Sample: 8,500 ETB</p>
+                    <a href="package-details.html" class="btn-secondary"> View Details </a>
+                </div>
+            </article>
+            <article class="package-card">
+                <div class="package-info">
+                    <h3>Simien Mountains Adventure</h3>
+                    <p class="destination">Simien Mountains, Ethiopia</p>
+                    <p>Enjoy beautiful mountain landscapes and an exciting outdoor adventure.</p>
+                    <p><strong>Duration:</strong> 4 Days</p>
+                    <p><strong>Travel Type:</strong> Adventure</p>
+                    <p><strong>Price:</strong> Sample: 12,000 ETB</p>
+                    <a href="package-details.html" class="btn-secondary"> View Details </a>
+                </div>
+            </article> 
+            <article class="package-card">
+                <div class="package-info">
+                    <h3>Danakil Expedition</h3>
+                    <p class="destination">Danakil Depression, Ethiopia</p>
+                    <p>Discover unique landscapes and experience one of Ethiopia's remarkable destinations.</p>
+                    <p><strong>Duration:</strong> 5 Days</p>
+                    <p><strong>Travel Type:</strong> Adventure</p>
+                    <p><strong>Price:</strong> Sample: 15,000 ETB</p>
+                    <a href="package-details.html" class="btn-secondary"> View Details </a>
+                </div>
+            </article>
+            </div>
+        </section>
+    </main>
+<footer class="page-footer">
+        <p>&copy; 2026 TripLink. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Packages | TripLink</title><link rel="stylesheet" href="trip-builder.css"></head>
+<body>
+<nav class="nav" id="nav"></nav>
+<main class="wrap">
+  <h1>Compare packages</h1>
+  <p class="sub">Compare up to 3 packages side by side. Add packages from the package details page.</p>
+  <div id="out"></div><div id="msg" role="status" aria-live="polite"></div>
+</main>
+<script src="booking.js"></script>
+<script>
+
+const out = document.querySelector('#out'), msg = document.querySelector('#msg');
+function say(t, c) { msg.className = c; msg.textContent = t; }
+function render() {
+  TL.nav('compare');
+  const ids = TL.get(TL.K.cmp, []), list = ids.map(TL.pkg).filter(Boolean);
+  if (!list.length) { out.innerHTML = '<div class="empty"><p>No packages selected yet.</p><p><a href="search.html">Browse packages</a></p></div>'; return; }
+  const row = (label, fn) => '<tr><th scope="row">' + label + '</th>' + list.map(p => '<td>' + fn(p) + '</td>').join('') + '</tr>';
+  out.innerHTML = '<div class="tbl-wrap"><table class="cmp"><thead><tr><th></th>' +
+    list.map(p => '<td><strong>' + TL.esc(p.title) + '</strong><br><a href="package-details.html?id=' + p.id + '">View details</a></td>').join('') + '</tr></thead><tbody>' +
+    row('Agency', p => TL.esc(p.agency) + '<br>' + (p.verified ? '<span class="badge b-ok">Verified</span>' : '<span class="badge b-warn">Not yet verified</span>')) +
+    row('Destination', p => TL.esc(p.destination)) +
+    row('Price per traveler', p => '<strong>' + TL.money(p.price) + '</strong>') +
+    row('Schedule', p => TL.day(p.start) + ' to ' + TL.day(p.end) + '<br>(' + TL.days(p) + ' days)') +
+    row('Included services', p => '<ul>' + p.services.map(s => '<li>' + TL.esc(s) + '</li>').join('') + '</ul>') +
+    row('Availability', p => p.seats === 0 ? '<span class="badge b-bad">Full</span>' : p.seats + ' seats') +
+    row('Rating', p => p.reviews ? p.rating.toFixed(1) + ' / 5 (' + p.reviews + ' review' + (p.reviews > 1 ? 's' : '') + ')' : 'No reviews yet') +
+    row('Actions', p => '<button class="btn alt sm" data-add="' + p.id + '">Add to itinerary</button> <button class="btn alt sm" data-rm="' + p.id + '">Remove</button>') +
+    '</tbody></table></div>';
+  out.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { TL.set(TL.K.cmp, ids.filter(i => i !== Number(b.dataset.rm))); render(); say('Package removed from comparison.', 'info'); });
+  out.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    const it = TL.get(TL.K.itin, []), id = Number(b.dataset.add);
+    if (it.includes(id)) return say('Already in your itinerary.', 'info');
+    it.push(id); TL.set(TL.K.itin, it); TL.nav('compare'); say('Added to your itinerary.', 'ok');
+  });
+}
+render();
+</script></body></html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package Details | TripLink</title>
+<style>
+:root{--blue:#0F766E;--blue-d:#0D5C56;--coral:#E07A5F;--coral-d:#D4684C;--sand:#F2CC8F;--ink:#1E293B;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--ok:#065F46;--ok-bg:#D1FAE5;--warn:#92400E;--warn-bg:#FEF3C7;--bad:#B91C1C;--bad-bg:#FEE2E2;--tint:#E6F4F2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.nav{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:22px;padding:0 24px;height:56px;flex-wrap:wrap}
+.nav .logo{font-weight:700;font-size:20px;color:var(--blue);text-decoration:none;margin-right:auto}
+.nav a.link{color:var(--ink);text-decoration:none;padding:6px 2px}
+.nav a.link:hover{color:var(--blue)}.nav a.cur{color:var(--blue);font-weight:600;border-bottom:3px solid var(--sand)}
+.nav button{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 24px 56px}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+h1{font-size:30px;line-height:1.2;margin-bottom:8px}
+h2{font-size:19px;margin-bottom:10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:15px;margin-bottom:6px}
+.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:600}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-bad{background:var(--bad-bg);color:var(--bad)}
+.stars{color:#F59E0B;letter-spacing:1px}
+section.blk{border-top:1px solid var(--line);padding:20px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:18px 0}
+.facts dt{font-size:13px;color:var(--mute)}.facts dd{font-weight:600}
+ul.tick{list-style:none}ul.tick li{padding:3px 0 3px 22px;position:relative}ul.tick li::before{content:"\2713";position:absolute;left:0;color:var(--ok);font-weight:700}
+.alert{border-left:4px solid #F59E0B;background:var(--warn-bg);padding:8px 12px;margin-bottom:8px;border-radius:0 6px 6px 0}
+.rev{padding:10px 0;border-bottom:1px solid var(--line)}.rev:last-child{border:0}.rev small{color:var(--mute)}
+aside .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;position:sticky;top:16px}
+.price{font-size:28px;font-weight:700}.price small{font-size:14px;font-weight:400;color:var(--mute)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 4px}
+input[type=number]{width:100%;border:1px solid #94A3B8;border-radius:6px;padding:9px 10px;font:inherit}
+.btn{display:block;width:100%;border:0;border-radius:6px;padding:11px;font:inherit;font-weight:600;cursor:pointer;margin-top:14px;background:var(--coral);color:var(--ink)}
+.btn:hover{background:var(--coral-d)}.btn:disabled{background:#CBD5E1;color:#64748B;cursor:not-allowed}
+.btn.alt{background:#fff;color:var(--blue);border:1px solid var(--blue);margin-top:8px}.btn.alt:hover{background:var(--tint)}
+.total{display:flex;justify-content:space-between;margin-top:12px;font-weight:600}
+#msg{margin-top:12px;font-size:14px;padding:9px 12px;border-radius:6px;display:none}
+#msg.ok{display:block;background:var(--ok-bg);color:var(--ok)}#msg.err{display:block;background:var(--bad-bg);color:var(--bad)}#msg.info{display:block;background:var(--tint);color:var(--blue-d)}
+.empty{background:#fff;border:1px solid var(--line);border-radius:8px;padding:32px;text-align:center}
+@media (max-width:820px){.layout{grid-template-columns:1fr}aside .box{position:static}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<main class="wrap" id="app"></main>
+
+<script>
+/* ============================================================
+   package-details.html 
+   URL format: package-details.html?id=1   (search.html should link here)
+
+   Shared keys in localStorage (agree on these with the team):
+     triplink_user      {name, role:"customer"|"agency"|"admin"}  -> set by login.html
+     triplink_compare   [packageId, ...]   max 3                  (FR-4.1, FR-4.2)
+     triplink_itinerary [packageId, ...]                          (FR-5.1)
+     triplink_bookings  [{id, packageId, travelers, total, status, requestedOn}]  (FR-6.x)
+   ============================================================ */
+
+/* ---- 1. DATA (sample). Replace getPackage() with a real call when the backend exists:
+          fetch('/api/packages/' + id).then(r => r.json()) ---- */
+const PACKAGES = [
+ {id:1,title:"Lalibela Rock-Hewn Churches Weekend",destination:"Lalibela",agency:{name:"Sample Tours PLC",verified:true},
+  price:8500,start:"2027-01-08",end:"2027-01-10",seats:12,guideDocs:"Verified",
+  description:"A three-day guided visit to the rock-hewn churches of Lalibela, including the Bete Giyorgis church and the northern and eastern church groups, with time to join local services and walk the old town.",
+  services:["Return flights from Addis Ababa","2 nights in a 3-star hotel","Breakfast and dinner","Licensed local guide","Church entrance fees","Airport transfers"],
+  safety:["Wear modest clothing and remove shoes inside the churches.","Paths between churches are uneven and slippery after rain."],
+  emergency:[{label:"Tourist police",phone:"991"},{label:"Ambulance",phone:"907"}],
+  reviews:[{name:"Selam T.",rating:5,comment:"Well organized, and the guide knew the history of every church.",date:"2026-11-02"},{name:"Dawit M.",rating:4,comment:"Great trip. The hotel was a little far from the town center.",date:"2026-10-14"}]},
+
+ {id:2,title:"Simien Mountains Trek",destination:"Gondar",agency:{name:"Highland Routes",verified:true},
+  price:14200,start:"2027-02-12",end:"2027-02-16",seats:0,guideDocs:"Verified",
+  description:"A five-day trek through the Simien Mountains National Park with camping, a scout and a guide, passing viewpoints and gelada baboon habitat.",
+  services:["Park entrance and scout fees","Camping equipment","All meals on the trek","Licensed guide","Transport from Gondar"],
+  safety:["Altitude above 3,000 m: walk slowly and drink plenty of water.","Nights are cold; bring warm clothing."],
+  emergency:[{label:"Park office",phone:"+251 58 111 0000"},{label:"Ambulance",phone:"907"}],
+  reviews:[{name:"Hana K.",rating:5,comment:"Beautiful landscapes and a very careful guide.",date:"2026-09-21"}]},
+  
+ {id:3,title:"Danakil Depression Expedition",destination:"Afar",agency:{name:"Rift Valley Explorers",verified:false},
+  price:21000,start:"2027-03-05",end:"2027-03-09",seats:4,guideDocs:"Not verified",
+  description:"A four-night expedition to Erta Ale volcano and the salt flats of the Danakil Depression, with an armed escort and desert camp.",
+  services:["4x4 transport","Camp equipment and meals","Armed escort","Guide"],
+  safety:["Extreme heat: carry at least 4 liters of water per day.","Follow the escort's instructions at all times; some areas have security alerts."],
+  emergency:[{label:"Regional police",phone:"+251 33 666 0000"}],reviews:[]}
+];
+const getPackage = id => PACKAGES.find(p => p.id === id);
+
+/* ---- 2. HELPERS ---- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const money = n => Number(n).toLocaleString('en-US') + ' ETB';
+const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+const avg = p => p.reviews.length ? p.reviews.reduce((s, r) => s + r.rating, 0) / p.reviews.length : 0;
+const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+
+/* ---- 3. NAVIGATION BAR (changes when a user is logged in) ---- */
+function renderNav() {
+  const u = read('triplink_user', null);
+  $('#nav').innerHTML = '<a class="logo" href="index.html">TripLink</a>' +
+    '<a class="link" href="index.html">Home</a><a class="link cur" href="search.html">Packages</a>' +
+    (u ? '<span>Hello, ' + esc(u.name) + '</span><button id="logout">Logout</button>'
+       : '<a class="link" href="login.html">Login</a><a class="link" href="register-customer.html">Register</a>');
+  const lo = $('#logout');
+  if (lo) lo.onclick = () => { localStorage.removeItem('triplink_user'); location.reload(); };
+}
+
+/* ---- 4. PAGE ---- */
+function render() {
+  renderNav();
+  const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
+  const p = getPackage(id);
+  const app = $('#app');
+  if (!p) {
+    app.innerHTML = '<div class="empty"><h1>Package not found</h1><p>This package does not exist or is no longer published.</p><p><a href="search.html">Back to search results</a></p></div>';
+    return;
+  }
+  document.title = p.title + ' | TripLink';
+  const full = p.seats === 0, a = avg(p);
+  const seatBadge = full ? '<span class="badge b-bad">Full</span>'
+    : p.seats <= 5 ? '<span class="badge b-warn">Only ' + p.seats + ' seats left</span>'
+    : '<span class="badge b-ok">' + p.seats + ' seats available</span>';
+
+  app.innerHTML =
+  '<p class="crumbs"><a href="index.html">Home</a> / <a href="search.html">Packages</a> / ' + esc(p.title) + '</p>' +
+  '<div class="layout"><div>' +
+    '<h1>' + esc(p.title) + '</h1>' +
+    '<div class="meta"><span>' + esc(p.destination) + '</span><span>by ' + esc(p.agency.name) + ' ' +
+      (p.agency.verified ? '<span class="badge b-ok">Verified agency</span>' : '<span class="badge b-warn">Not yet verified</span>') + '</span>' +
+      '<span>' + (p.reviews.length ? '<span class="stars" aria-hidden="true">' + stars(a) + '</span> ' + a.toFixed(1) + ' (' + p.reviews.length + ' review' + (p.reviews.length > 1 ? 's' : '') + ')' : 'No reviews yet') + '</span></div>' +
+    '<dl class="facts"><div><dt>Start date</dt><dd>' + day(p.start) + '</dd></div><div><dt>End date</dt><dd>' + day(p.end) + '</dd></div>' +
+      '<div><dt>Price per traveler</dt><dd>' + money(p.price) + '</dd></div><div><dt>Availability</dt><dd>' + seatBadge + '</dd></div></dl>' +
+    '<section class="blk"><h2>About this package</h2><p>' + esc(p.description) + '</p></section>' +
+    '<section class="blk"><h2>Included services</h2><ul class="tick">' + p.services.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></section>' +
+    '<section class="blk"><h2>Safety and trust</h2>' +
+      '<p style="margin-bottom:12px"><strong>Guide documents:</strong> ' + (p.guideDocs === 'Verified' ? '<span class="badge b-ok">Verified</span>' : '<span class="badge b-warn">Not verified</span>') + '</p>' +
+      p.safety.map(s => '<div class="alert">' + esc(s) + '</div>').join('') +
+      '<p style="margin-top:12px"><strong>Emergency contacts</strong></p><ul>' + p.emergency.map(e => '<li>' + esc(e.label) + ': ' + esc(e.phone) + '</li>').join('') + '</ul></section>' +
+    '<section class="blk"><h2>Reviews</h2>' +
+      (p.reviews.length ? p.reviews.map(r => '<div class="rev"><span class="stars" aria-label="' + r.rating + ' out of 5">' + stars(r.rating) + '</span> <strong>' + esc(r.name) + '</strong> <small>' + day(r.date) + '</small><p>' + esc(r.comment) + '</p></div>').join('')
+        : '<p>No reviews yet. Only travelers with a completed booking can review this package.</p>') + '</section>' +
+  '</div><aside><div class="box">' +
+    '<div class="price">' + money(p.price) + ' <small>per traveler</small></div>' +
+    '<label for="trav">Number of travelers</label><input type="number" id="trav" min="1" max="' + Math.max(p.seats, 1) + '" value="1"' + (full ? ' disabled' : '') + '>' +
+    '<div class="total"><span>Total</span><span id="total">' + money(p.price) + '</span></div>' +
+    '<button class="btn" id="book"' + (full ? ' disabled' : '') + '>' + (full ? 'Package is full' : 'Send booking request') + '</button>' +
+    '<button class="btn alt" id="cmp">Add to comparison</button>' +
+    '<button class="btn alt" id="itin">Add to itinerary</button>' +
+    '<div id="msg" role="status" aria-live="polite"></div>' +
+  '</div></aside></div>';
+
+  const msg = (t, c) => { const m = $('#msg'); m.className = c; m.innerHTML = t; };
+  const trav = $('#trav');
+  trav.oninput = () => { $('#total').textContent = money(p.price * (parseInt(trav.value, 10) || 0)); };
+
+  /* Booking request: FR-6.1 to FR-6.3. Seats are NOT reduced here; the agency confirms later (FR-6.6). */
+  $('#book').onclick = () => {
+    const u = read('triplink_user', null);
+    if (!u || u.role !== 'customer') {
+      msg('Please <a href="login.html?next=' + encodeURIComponent('package-details.html?id=' + p.id) + '">log in as a Customer</a> to send a booking request.', 'err'); return;
+    }
+    const n = Number(trav.value);
+    if (!Number.isInteger(n) || n < 1) { msg('Enter a whole number of travelers (at least 1).', 'err'); return; }
+    if (n > p.seats) { msg('Only ' + p.seats + ' seat' + (p.seats > 1 ? 's are' : ' is') + ' available.', 'err'); return; }
+    const list = read('triplink_bookings', []);
+    list.push({id: Date.now(), packageId: p.id, travelers: n, total: p.price * n, status: 'Pending', requestedOn: new Date().toISOString().slice(0, 10)});
+    write('triplink_bookings', list);
+    msg('Booking request sent. Its status is <strong>Pending</strong> until the agency responds.', 'ok');
+  };
+
+  /* Comparison: up to 3 packages (FR-4.1, FR-4.2) */
+  $('#cmp').onclick = () => {
+    const c = read('triplink_compare', []);
+    if (c.includes(p.id)) { msg('This package is already in your comparison.', 'info'); return; }
+    if (c.length >= 3) { msg('You can compare up to 3 packages. Remove one first.', 'err'); return; }
+    c.push(p.id); write('triplink_compare', c);
+    msg('Added to comparison (' + c.length + ' of 3).', 'ok');
+  };
+
+  /* Itinerary (FR-5.1) */
+  $('#itin').onclick = () => {
+    const it = read('triplink_itinerary', []);
+    if (it.includes(p.id)) { msg('This package is already in your itinerary.', 'info'); return; }
+    it.push(p.id); write('triplink_itinerary', it);
+    msg('Added to your itinerary (' + it.length + ' package' + (it.length > 1 ? 's' : '') + ').', 'ok');
+  };
+}
+render();
+</script>
+</body>
+</html>
